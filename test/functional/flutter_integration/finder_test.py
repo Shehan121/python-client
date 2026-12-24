@@ -21,49 +21,35 @@ if TYPE_CHECKING:
     from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
     from appium.webdriver.webdriver import WebDriver
 
-LOGIN_BUTTON_FINDER = FlutterFinder.by_text('Login')
 
-
-def test_by_flutter_key(driver: 'WebDriver') -> None:
-    """Test finding elements by Flutter key."""
-    user_name_field_finder = FlutterFinder.by_key('username_text_field')
-    user_name_field = driver.find_element(*user_name_field_finder.as_args())
+def test_flutter_finders(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
+    """Smoke test of every Flutter finder strategy in one session. Unit tests cover the requests they send."""
+    # by key
+    user_name_field = driver.find_element(*FlutterFinder.by_key('username_text_field').as_args())
+    assert user_name_field.text == 'admin'
+    user_name_field.clear()
+    user_name_field.send_keys('admin123')
+    assert user_name_field.text == 'admin123'
+    # the app only accepts the original user name
+    user_name_field.clear()
+    user_name_field.send_keys('admin')
     assert user_name_field.text == 'admin'
 
-    user_name_field.clear()
-    user_name_field = driver.find_element(*user_name_field_finder.as_args()).send_keys('admin123')
-    assert user_name_field.text == 'admin123'
-
-
-def test_by_flutter_type(driver: 'WebDriver') -> None:
-    """Test finding elements by Flutter type."""
+    # by type, also from a parent element
     login_button = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'ElevatedButton')
     assert login_button.find_element(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'Text').text == 'Login'
 
-
-def test_by_flutter_text(driver: 'WebDriver') -> None:
-    """Test finding elements by Flutter text."""
-    login_button = driver.find_element(*LOGIN_BUTTON_FINDER.as_args())
+    # by text
+    login_button = driver.find_element(*FlutterFinder.by_text('Login').as_args())
     assert login_button.text == 'Login'
-
     login_button.click()
-    slider = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Slider')
-    assert len(slider) == 1
+    assert len(driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Slider')) == 1
 
-
-def test_by_flutter_text_containing(driver: 'WebDriver') -> None:
-    """Test finding elements by Flutter text containing."""
-    login_button = driver.find_element(*LOGIN_BUTTON_FINDER.as_args())
-    login_button.click()
+    # by text containing
     vertical_swipe_label = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Vertical')
     assert vertical_swipe_label.text == 'Vertical Swiping'
 
-
-def test_by_flutter_semantics_label(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test finding elements by Flutter semantics label."""
-    login_button = driver.find_element(*LOGIN_BUTTON_FINDER.as_args())
-    login_button.click()
-    element = flutter_command.scroll_till_visible(FlutterFinder.by_text('Lazy Loading'))
-    element.click()
+    # by semantics label
+    flutter_command.scroll_till_visible(FlutterFinder.by_text('Lazy Loading')).click()
     message_field = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'message_field')
     assert message_field.text == 'Hello world'

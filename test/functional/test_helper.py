@@ -4,14 +4,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from time import sleep
-from typing import TYPE_CHECKING, Any
-
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
-
-if TYPE_CHECKING:
-    from appium.webdriver.webdriver import WebDriver
-    from appium.webdriver.webelement import WebElement
+from typing import Any
 
 
 class NoAvailablePortError(Exception):
@@ -78,25 +71,6 @@ def wait_for_condition(method: Callable, timeout_sec: float = 5, interval_sec: f
             break
         sleep(interval_sec)
     return result
-
-
-def wait_for_element(driver: 'WebDriver', locator: str, value: str, timeout_sec: float = 10) -> 'WebElement':
-    """Wait until the element located
-
-    Args:
-        driver: WebDriver instance
-        locator: Locator like WebDriver, Mobile JSON Wire Protocol
-            (e.g. `appium.webdriver.common.appiumby.AppiumBy.ACCESSIBILITY_ID`)
-        value: Query value to locator
-        timeout_sec: Maximum time to wait the element. If time is over, `TimeoutException` is thrown
-
-    Raises:
-        `selenium.common.exceptions.TimeoutException`
-
-    Returns:
-        The found WebElement
-    """
-    return WebDriverWait(driver, timeout_sec).until(EC.presence_of_element_located((locator, value)))
 
 
 @dataclass
